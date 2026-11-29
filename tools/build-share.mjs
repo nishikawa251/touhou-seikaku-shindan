@@ -102,8 +102,8 @@ function build(lang) {
     stampTitle: ui['og.stampTitle'],
     stampSub: fill(ui['og.stampSub'], vars),
   };
-  // 詳細版(説明文つき 1200x900)と縦長版(Instagram ストーリーズ用 1080x1920)は日本語だけ。各言語はシンプル版とドパガキ版のみ(画像の量を抑える)
-  const meta = { site: SITE, lang: lang || 'ja', dir, font: cfg ? cfg.font : 'Zen Maru Gothic', full: !lang, story: !lang, labels, chars: og };
+  // 詳細版(説明文つき 1200x900)は日本語だけ(画像の量を抑える)。縦長版(Instagram ストーリーズ用 1080x1920)は全言語
+  const meta = { site: SITE, lang: lang || 'ja', dir, font: cfg ? cfg.font : 'Zen Maru Gothic', full: !lang, story: true, labels, chars: og };
   fs.writeFileSync(path.join(imgDir, 'og-data.json'), JSON.stringify(meta, null, 2) + '\n');
   console.log(`${lang || 'ja'}: 共有ページ ${og.length} 件 × 2 を ${dir}s/ に、og-data.json を img/og/${dir} に書き出しました`);
 }

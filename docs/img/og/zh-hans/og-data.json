@@ -4,7 +4,7 @@
   "dir": "zh-hans/",
   "font": "Microsoft YaHei",
   "full": false,
-  "story": false,
+  "story": true,
   "labels": {
     "title": "东方角色性格测试",
     "pre": "和你最像的是",

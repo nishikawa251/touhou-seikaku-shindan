@@ -4,7 +4,7 @@
   "dir": "ko/",
   "font": "Malgun Gothic",
   "full": false,
-  "story": false,
+  "story": true,
   "labels": {
     "title": "동방 캐릭터 성격 테스트",
     "pre": "당신과 가장 가까운 캐릭터는",

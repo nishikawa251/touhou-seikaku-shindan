@@ -179,8 +179,14 @@ function DrawStory([System.Drawing.Graphics]$g, $c) {
   $f = FitFont $g $c.catch 54 $maxW 34 $true
   $g.DrawString($c.catch, $f, (New-Object System.Drawing.SolidBrush($main)), $x - 4, $y); $f.Dispose()
   $y = 1228
-  # trait tags: at most 4 tags of 20 characters in all, so they always fit on one row
-  $f = NewFont 30 $true
+  # trait tags: shrink the font until the 4 tags fit on one row (English tags are long); if they still wrap, the box below shrinks
+  $size = 30
+  while ($size -gt 20) {
+    $f = NewFont $size $true
+    $tot = 0; foreach ($t in $c.traits) { $tot += $g.MeasureString($t, $f).Width + 40 + 14 }
+    if ($tot - 14 -le $maxW) { break }
+    $f.Dispose(); $size -= 2
+  }
   $tx = $x; $ty = $y
   foreach ($t in $c.traits) {
     $tw = $g.MeasureString($t, $f).Width + 40
@@ -201,7 +207,7 @@ function DrawStory([System.Drawing.Graphics]$g, $c) {
   $g.DrawPath((New-Object System.Drawing.Pen($main, 3)), $box)
   $tw = $maxW - 52; $th = $boxH - 104
   $size = 27
-  while ($size -gt 18) {
+  while ($size -gt 16) {
     $f = NewFont $size $false
     if ($g.MeasureString($c.desc, $f, [int]$tw, $fmtWrap).Height -le $th) { break }
     $f.Dispose(); $size -= 1

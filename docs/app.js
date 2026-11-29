@@ -357,11 +357,11 @@ ${text.detail}`)}`;
       <button type="button" class="btn primary share-toggle" data-toggle="share-body" aria-expanded="false" aria-controls="share-body">${t('result.share.toggle', '結果をシェア <span class="dd-arrow" aria-hidden="true">▾</span>')}</button>
       <div class="collapse share" id="share-body">
         <div class="collapse-inner share-body">
-          ${LANG === 'ja' ? `<div class="share-kind" role="radiogroup" aria-label="${esc(t('result.share.kind.aria', '画像の種類'))}">
+          <div class="share-kind" role="radiogroup" aria-label="${esc(t('result.share.kind.aria', '画像の種類'))}">
             <button type="button" class="kind selected" data-kind="" aria-pressed="true">${esc(t('result.share.kind.simple', 'シンプル'))}</button>
-            <button type="button" class="kind" data-kind="-full" aria-pressed="false">${esc(t('result.share.kind.full', '詳細(説明文つき)'))}</button>
+            ${LANG === 'ja' ? `<button type="button" class="kind" data-kind="-full" aria-pressed="false">${esc(t('result.share.kind.full', '詳細(説明文つき)'))}</button>` : ''}
             <button type="button" class="kind" data-kind="-story" aria-pressed="false">${esc(t('result.share.kind.story', 'ストーリーズ(縦長)'))}</button>
-          </div>` : ''}
+          </div>
           <div class="share-row">
             <a class="btn primary" data-sns="x" href="${x}" target="_blank" rel="noopener">${esc(t('result.share.x', 'Xに投稿'))}</a>
             <a class="btn bsky" data-sns="bluesky" href="${bsky}" target="_blank" rel="noopener">${esc(t('result.share.bluesky', 'Blueskyに投稿'))}</a>
@@ -373,7 +373,7 @@ ${text.detail}`)}`;
             <button type="button" class="btn ghost" data-act="copy">${esc(t('result.share.copyText', '文章をコピー'))}</button>
           </div>
           <img class="share-preview" id="share-preview" src="${shareImageSrc(c.id, '')}" alt="${esc(t('result.share.preview.alt', '共有用の画像'))}" loading="lazy">
-          <p class="note">${t('result.share.note', 'リンクを貼ると、X・Discord・LINE などではシンプル版の画像つきカードが表示されます。詳細版は「画像を共有」か「画像を保存」で投稿に添えてください。')}${t('result.share.noteInsta', '「Instagramに投稿」は画像を Instagram に渡して、投稿文(キャッチ・ハッシュタグ・URL)をコピーします。Instagram 側で貼り付けてください。')}${LANG === 'ja' ? t('result.share.noteStory', '縦長版はストーリーズ向けです。') : ''}${isQuickShare() ? t('result.share.noteQuick', 'ドパガキモードの結果なので、リンクのカードも共有・保存する画像も「ドパガキモード判定」のスタンプ入りになります。') : ''}</p>
+          <p class="note">${t('result.share.note', 'リンクを貼ると、X・Discord・LINE などではシンプル版の画像つきカードが表示されます。詳細版は「画像を共有」か「画像を保存」で投稿に添えてください。')}${t('result.share.noteInsta', '「Instagramに投稿」は画像を Instagram に渡して、投稿文(キャッチ・ハッシュタグ・URL)をコピーします。Instagram 側で貼り付けてください。')}${t('result.share.noteStory', '縦長版はストーリーズ向けです。')}${isQuickShare() ? t('result.share.noteQuick', 'ドパガキモードの結果なので、リンクのカードも共有・保存する画像も「ドパガキモード判定」のスタンプ入りになります。') : ''}</p>
         </div>
       </div>`;
   }

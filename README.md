@@ -74,7 +74,7 @@ node tools/serve.mjs 4173
 
 - 日本語が `docs/` 直下、各言語は `docs/en/`・`docs/ko/`・`docs/zh-hans/`・`docs/zh-hant/`。中身は同じ app.js で、各言語の index.html が `i18n/<lang>.js`(翻訳の束)を先に読み込む。
 - 翻訳の元は `tools/i18n/`: `source.ja.json`(日本語の元データ)、`<lang>.part1.json`・`part2.json`(質問・タイプ・キャラ)、`ui.<lang>.json`(画面の文言)、`names.json`(キャラ名と作品名の各言語表記。Touhou Wiki・THBWiki・나무위키で照合)。
-- 直したら `node tools/build-i18n.mjs`(束と index.html) → `node tools/build-share.mjs`(共有ページ) → `powershell -File tools/og.ps1 -Lang en` など(画像)。各言語の共有画像はシンプル版とドパガキ版だけで、詳細版(説明文つき)と縦長版(ストーリーズ用)は日本語のみ。
+- 直したら `node tools/build-i18n.mjs`(束と index.html) → `node tools/build-share.mjs`(共有ページ) → `powershell -File tools/og.ps1 -Lang en` など(画像)。各言語の共有画像はシンプル版・ドパガキ版・縦長版(ストーリーズ用)で、詳細版(説明文つき)は日本語のみ。
 - ふりがなは日本語だけ。言語の切り替えはヘッダー右上のセレクト(ハッシュを引き継ぐ)。
 
 ## 解析(GoatCounter)
