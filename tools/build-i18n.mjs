@@ -19,7 +19,34 @@ export const LANGS = {
 const JA = { dir: '', html: 'ja', name: '日本語' };
 
 const names = fs.existsSync(path.join(root, 'tools/i18n/names.json')) ? read('tools/i18n/names.json') : null;
+// 各言語の「解説を読む」リンク(tools/wiki-links.mjs が実在を確かめて書く)。ないキャラはピクシブ百科事典のまま
+const wiki = fs.existsSync(path.join(root, 'tools/i18n/wiki.json')) ? read('tools/i18n/wiki.json').links : {};
 const src = read('tools/i18n/source.ja.json');
+// 各言語の「主な登場原作」リンク先。日本語の tools/works.json を元に置き換える(材料は tools/i18n/works-overseas.json と works-shops.json)
+//   Steam はそのまま / 東方やおよろず商店(海外発送なし) → アキバホビー公式通販の同じ品、ない品はその言語の Wiki の作品ページ
+//   書籍 → その言語の正規版(works-shops.json の verified のもの)、ない言語はその言語の Wiki の作品ページ。どれもなければ日本語のまま
+const worksJa = Object.fromEntries(Object.entries(read('tools/works.json')).filter(([k]) => !k.startsWith('_')));
+const overseas = fs.existsSync(path.join(root, 'tools/i18n/works-overseas.json')) ? read('tools/i18n/works-overseas.json') : null;
+const shops = fs.existsSync(path.join(root, 'tools/i18n/works-shops.json')) ? read('tools/i18n/works-shops.json') : {};
+function workUrlsFor(lang) {
+  const out = {};
+  const wikiUrl = w => {
+    const t = overseas && overseas.wiki[w];
+    if (!t) return '';
+    return lang === 'en' ? `https://en.touhouwiki.net/wiki/${t.en}` : lang === 'ko' ? `https://namu.wiki/w/${encodeURIComponent(t.ko)}` : `https://thwiki.cc/${encodeURIComponent(t.zh)}`;
+  };
+  for (const [w, ja] of Object.entries(worksJa)) {
+    if (/steampowered/.test(ja)) { out[w] = ja; continue; }
+    if (/hakurei-sukeikai/.test(ja)) {
+      const h = overseas && overseas.akiba[w];
+      out[w] = h ? `https://shop.akbh.jp/${overseas.akibaLocale[lang]}/products/${h}` : (wikiUrl(w) || ja);
+      continue;
+    }
+    const s = shops[w] && shops[w][lang];
+    out[w] = (s && s.verified && s.url) || wikiUrl(w) || ja;
+  }
+  return out;
+}
 const uiJa = read('tools/i18n/ui.ja.json');
 const chars = (() => { const w = {}; new Function('window', fs.readFileSync(path.join(root, 'docs/data.js'), 'utf8'))(w); return w.TOHO_CHARS; })();
 const cacheVer = (fs.readFileSync(path.join(root, 'docs/index.html'), 'utf8').match(/\?v=(\d{12})/) || [])[1] || '';
@@ -40,7 +67,8 @@ export function bundleFor(lang) {
   for (const c of src.chars) {
     const tr = byId.get(c.id);
     const name = (names && names.chars[c.id] && names.chars[c.id][lang]) || tr.name;
-    out[c.id] = { name, catch: tr.catch, traits: tr.traits, desc: tr.desc };
+    const url = (wiki[c.id] && wiki[c.id][lang]) || '';
+    out[c.id] = { name, catch: tr.catch, traits: tr.traits, desc: tr.desc, ...(url ? { url } : {}) };
   }
   const works = {};
   for (const w of src.works) works[w] = (names && names.works[w] && names.works[w][lang]) || (p1.works && p1.works[w]) || w;
@@ -52,7 +80,7 @@ export function bundleFor(lang) {
     questions: p1.questions.map(q => q.text),
     groups: p1.groups,
     types: Object.fromEntries(Object.entries(p1.types).map(([k, t]) => [k, { name: t.name, blurb: t.blurb }])),
-    works, chars: out, quick,
+    works, workUrls: workUrlsFor(lang), chars: out, quick,
   };
 }
 

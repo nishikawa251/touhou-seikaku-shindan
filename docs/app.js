@@ -25,7 +25,7 @@
     L.CHOICES.forEach((c, i) => { if (I18N.choices[i]) c.label = I18N.choices[i]; });
     Object.entries(I18N.types).forEach(([k, v]) => { if (L.TYPES[k]) { L.TYPES[k].name = v.name; L.TYPES[k].blurb = v.blurb; } });
     Object.entries(I18N.groups).forEach(([k, v]) => { if (L.GROUPS[k]) { L.GROUPS[k].name = v.name; L.GROUPS[k].note = v.note; } });
-    CHARS.forEach(c => { const x = I18N.chars[c.id]; if (x) { c.name = x.name; c.catch = x.catch; c.traits = x.traits; c.desc = x.desc; c.kana = ''; c.ruby = null; } });
+    CHARS.forEach(c => { const x = I18N.chars[c.id]; if (x) { c.name = x.name; c.catch = x.catch; c.traits = x.traits; c.desc = x.desc; c.kana = ''; c.ruby = null; if (x.url) c.url = x.url; } });
   }
   const workLabel = w => (I18N && I18N.works && I18N.works[w]) || w;
 
@@ -83,11 +83,18 @@
     return c.kana ? `<ruby>${esc(c.name)}<rp>(</rp><rt>${esc(c.kana)}</rt><rp>)</rp></ruby>` : esc(c.name);
   };
   // 主な登場原作
-  const WORK_URLS = window.TOHO_WORK_URLS || {};
+  // 主な登場原作のリンク先。言語版はその言語で手に入るもの(build-i18n.mjs が組む)、日本語は tools/works.json
+  const WORK_URLS = (I18N && I18N.workUrls) || window.TOHO_WORK_URLS || {};
   // リンク先ごとのツールチップ
   const workLinkTitle = u => (/steampowered/.test(u) ? t('result.garakuta.linkTitle.steam', 'Steam のページへ')
+    : /akbh\.jp/.test(u) ? t('result.garakuta.linkTitle.akiba', 'アキバホビー公式通販(海外発送あり)のページへ')
+    : /touhouwiki\.net|namu\.wiki|thwiki\.cc/.test(u) ? t('result.garakuta.linkTitle.wiki', 'Wiki の作品ページへ')
+    : /books\.com\.tw/.test(u) ? t('result.garakuta.linkTitle.books', '博客來のページへ')
+    : /aladin\.co\.kr/.test(u) ? t('result.garakuta.linkTitle.aladin', 'アラジンのページへ')
+    : /douban\.com/.test(u) ? t('result.garakuta.linkTitle.douban', '豆瓣读书のページへ')
+    : /yenpress\.com/.test(u) ? t('result.garakuta.linkTitle.yenpress', 'Yen Press のページへ')
     : /kadokawa\.co\.jp/.test(u) ? t('result.garakuta.linkTitle.kadokawa', 'KADOKAWA の紹介ページへ')
-    : /bookwalker\.jp/.test(u) ? t('result.garakuta.linkTitle.bookwalker', 'BOOK☆WALKER のページへ')
+    : /bookwalker\.(jp|com)/.test(u) ? t('result.garakuta.linkTitle.bookwalker', 'BOOK☆WALKER のページへ')
     : /hakurei-sukeikai/.test(u) ? t('result.garakuta.linkTitle.yaoyorozu', '東方やおよろず商店のページへ')
     : /ichijinsha\.co\.jp/.test(u) ? t('result.garakuta.linkTitle.ichijinsha', '一迅社の紹介ページへ')
     : t('result.garakuta.linkTitle.default', '販売ページへ'));
@@ -357,7 +364,7 @@ ${text.detail}`)}`;
           <div class="share-row">
             <a class="btn primary" data-sns="x" href="${x}" target="_blank" rel="noopener">${esc(t('result.share.x', 'Xに投稿'))}</a>
             <a class="btn bsky" data-sns="bluesky" href="${bsky}" target="_blank" rel="noopener">${esc(t('result.share.bluesky', 'Blueskyに投稿'))}</a>
-            <a class="btn line" data-sns="line" href="${line}" target="_blank" rel="noopener">${esc(t('result.share.line', 'LINEで送る'))}</a>
+            ${LANG === 'ja' ? `<a class="btn line" data-sns="line" href="${line}" target="_blank" rel="noopener">${esc(t('result.share.line', 'LINEで送る'))}</a>` : ''}
             ${canFiles ? `<button type="button" class="btn" data-act="share-image">${esc(t('result.share.image', '画像を共有'))}</button>` : ''}
             <a class="btn" id="share-dl" href="${shareImageSrc(c.id, '')}" download="toho-${c.id}.jpg">${esc(t('result.share.saveImage', '画像を保存'))}</a>
             <button type="button" class="btn" data-act="copy-link">${esc(t('result.share.copyLink', 'リンクをコピー'))}</button>
@@ -472,8 +479,16 @@ ${text.detail}`)}`;
 
   // ---------- 更新履歴 ----------
   // トップに出す最新のお知らせと、押すと開く更新履歴(新しい順)。版を上げたらここに足す
-  const UPDATE_NOTE = '11/29 更新(v1.2.0): 判定を見直し、一部個性の強いキャラがほぼ出なくなっていたのを修正しました。合わせて一部キャラの「主な登場原作」も見直しています。判定調整の結果、前に出た結果と変わることがあります。';
+  const UPDATE_NOTE = '11/29 更新(v1.3.1): 英語・韓国語・簡体字・繁体字版を公開しました(ページ右上で切り替え)。各言語版の「解説を読む」は Touhou Wiki・나무위키・THBWiki に、「主な登場原作」のリンク先もその言語で手に入るものにしています。';
   const UPDATES = [
+    { date: '11/29', ver: 'v1.3.1', items: [
+      '各言語版の「解説を読む」を Touhou Wiki(英語)・나무위키(韓国語)・THBWiki(中国語)にしました。',
+      '各言語版の「主な登場原作」のリンク先を、その言語で手に入るものにしました(海外発送のあるアキバホビー公式通販、各国の正規版の書籍。ないものは各言語の Wiki の作品ページ)。',
+    ] },
+    { date: '11/29', ver: 'v1.3.0', items: [
+      '英語・韓国語・簡体字・繁体字版を公開しました。ページ右上で切り替えられます。',
+      '翻訳は機械翻訳を元にしています。おかしな所があればごめんなさい。',
+    ] },
     { date: '11/29', ver: 'v1.2.0', items: [
       '判定を見直し、一部個性の強いキャラがほぼ出なくなっていたのを修正しました。',
       '一部キャラの「主な登場原作」を見直しました。',

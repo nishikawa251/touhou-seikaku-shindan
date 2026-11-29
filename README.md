@@ -64,6 +64,8 @@ node tools/serve.mjs 4173
 
 登場原作のリンク先は `tools/works.json` にあります。ゲームと音楽CDは Steam(なければ東方やおよろず商店)、書籍・漫画は単行本1巻(シリーズ最初の巻)の KADOKAWA か BOOK☆WALKER の紹介ページ、どちらにもない一迅社の本(求聞史紀・求聞口授)は一迅社の書誌ページです。
 
+日本語以外の版では、`tools/build-i18n.mjs` がそのリンク先をその言語で手に入るものに置き換えます(材料は `tools/i18n/works-overseas.json` と `tools/i18n/works-shops.json`)。Steam はそのまま。東方やおよろず商店の品(海外発送なし)はアキバホビー公式通販(shop.akbh.jp。海外発送あり。英語・簡体字・繁体字のページ、韓国語は英語ページ)の同じ品、置いていない妖々夢・非想天則はその言語の Wiki の作品ページ。書籍はその言語の正規版の販売・紹介ページ(Yen Press・BOOK☆WALKER(英語)、博客來(繁体字)、豆瓣读书(簡体字)、알라딘(韓国語))、正規版がない言語はその言語の Wiki の作品ページ(Touhou Wiki・나무위키・THBWiki)です。
+
 姓と名で分けたふりがなは `tools/ruby.json` にあります(`[["博麗","はくれい"],["霊夢","れいむ"]]` の形。読みのない部分は `null`)。
 
 フォントは Google Fonts に接続せず `docs/fonts/` から配信しています(日本語・英語: Zen Maru Gothic、韓国語: Noto Sans KR、簡体字: Noto Sans SC、繁体字: Noto Sans TC。取り込みは `node tools/fonts.mjs`)。内部用のテキストチェックページは `node tools/serve.mjs 4173` のあと http://localhost:4173/tools/review.html で開けます(公開サイトには含まれません)。
@@ -73,7 +75,7 @@ node tools/serve.mjs 4173
 - 日本語が `docs/` 直下、各言語は `docs/en/`・`docs/ko/`・`docs/zh-hans/`・`docs/zh-hant/`。中身は同じ app.js で、各言語の index.html が `i18n/<lang>.js`(翻訳の束)を先に読み込む。
 - 翻訳の元は `tools/i18n/`: `source.ja.json`(日本語の元データ)、`<lang>.part1.json`・`part2.json`(質問・タイプ・キャラ)、`ui.<lang>.json`(画面の文言)、`names.json`(キャラ名と作品名の各言語表記。Touhou Wiki・THBWiki・나무위키で照合)。
 - 直したら `node tools/build-i18n.mjs`(束と index.html) → `node tools/build-share.mjs`(共有ページ) → `powershell -File tools/og.ps1 -Lang en` など(画像)。各言語の共有画像はシンプル版とドパガキ版だけで、詳細版(説明文つき)は日本語のみ。
-- ふりがなは日本語だけ。言語の切り替えはフッターのリンク(ハッシュを引き継ぐ)。
+- ふりがなは日本語だけ。言語の切り替えはヘッダー右上のセレクト(ハッシュを引き継ぐ)。
 
 ## 解析(GoatCounter)
 

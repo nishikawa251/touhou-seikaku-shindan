@@ -1,0 +1,29 @@
+{
+  "_comment": "日本語以外の「主な登場原作」リンク先の材料。tools/build-i18n.mjs が tools/works.json(日本語のリンク先)を元に言語ごとに置き換える。Steam はそのまま。東方やおよろず商店(海外発送なし。FAQ qa_detail/id/117)の品はアキバホビー公式通販(shop.akbh.jp。海外発送あり)の同じ品へ、置いていない品(妖々夢・非想天則)はその言語の Wiki の作品ページへ。書籍は tools/i18n/works-shops.json にある各国の正規版(verified のもの)へ、ない言語はその言語の Wiki の作品ページへ。2026-11-29 に実ブラウザで実在を確認",
+  "akibaLocale": { "en": "en", "ko": "en", "zh-Hans": "zh-CN", "zh-Hant": "zh-hant" },
+  "akiba": {
+    "東方永夜抄": "2100000051922",
+    "東方萃夢想": "2100000000067",
+    "東方緋想天": "2100000051939",
+    "蓮台野夜行": "2100000000043",
+    "卯酉東海道": "2100000000111",
+    "東方深秘録": "2100000048052",
+    "東方心綺楼": "2100000010028",
+    "夢違科学世紀": "2100000000074",
+    "大空魔術": "2100000000128"
+  },
+  "wiki": {
+    "東方妖々夢": { "en": "Perfect_Cherry_Blossom", "ko": "동방요요몽", "zh": "东方妖妖梦" },
+    "東方非想天則": { "en": "Touhou_Hisoutensoku", "ko": "동방비상천칙", "zh": "东方非想天则" },
+    "東方三月精": { "en": "Touhou_Sangetsusei", "ko": "동방삼월정", "zh": "东方三月精" },
+    "東方求聞史紀": { "en": "Perfect_Memento_in_Strict_Sense", "ko": "동방구문사기", "zh": "东方求闻史纪" },
+    "東方儚月抄": { "en": "Touhou_Bougetsushou", "ko": "동방맹월초", "zh": "东方儚月抄" },
+    "東方香霖堂": { "en": "Curiosities_of_Lotus_Asia", "ko": "동방향림당", "zh": "东方香霖堂" },
+    "東方茨歌仙": { "en": "Wild_and_Horned_Hermit", "ko": "동방자가선", "zh": "东方茨歌仙" },
+    "東方求聞口授": { "en": "Symposium_of_Post-mysticism", "ko": "동방구문구수", "zh": "东方求闻口授" },
+    "東方鈴奈庵": { "en": "Forbidden_Scrollery", "ko": "동방영나암", "zh": "东方铃奈庵" },
+    "東方文果真報": { "en": "Alternative_Facts_in_Eastern_Utopia", "ko": "동방문과진보", "zh": "东方文果真报" },
+    "東方智霊奇伝": { "en": "Foul_Detective_Satori", "ko": "동방지령기전", "zh": "东方智灵奇传" },
+    "東方酔蝶華": { "en": "Lotus_Eaters", "ko": "동방취접화", "zh": "东方醉蝶华" }
+  }
+}
