@@ -360,18 +360,20 @@ ${text.detail}`)}`;
           ${LANG === 'ja' ? `<div class="share-kind" role="radiogroup" aria-label="${esc(t('result.share.kind.aria', '画像の種類'))}">
             <button type="button" class="kind selected" data-kind="" aria-pressed="true">${esc(t('result.share.kind.simple', 'シンプル'))}</button>
             <button type="button" class="kind" data-kind="-full" aria-pressed="false">${esc(t('result.share.kind.full', '詳細(説明文つき)'))}</button>
+            <button type="button" class="kind" data-kind="-story" aria-pressed="false">${esc(t('result.share.kind.story', 'ストーリーズ(縦長)'))}</button>
           </div>` : ''}
           <div class="share-row">
             <a class="btn primary" data-sns="x" href="${x}" target="_blank" rel="noopener">${esc(t('result.share.x', 'Xに投稿'))}</a>
             <a class="btn bsky" data-sns="bluesky" href="${bsky}" target="_blank" rel="noopener">${esc(t('result.share.bluesky', 'Blueskyに投稿'))}</a>
             ${LANG === 'ja' ? `<a class="btn line" data-sns="line" href="${line}" target="_blank" rel="noopener">${esc(t('result.share.line', 'LINEで送る'))}</a>` : ''}
+            <button type="button" class="btn insta" data-act="share-instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>${esc(t('result.share.instagram', 'Instagramに投稿'))}</button>
             ${canFiles ? `<button type="button" class="btn" data-act="share-image">${esc(t('result.share.image', '画像を共有'))}</button>` : ''}
             <a class="btn" id="share-dl" href="${shareImageSrc(c.id, '')}" download="toho-${c.id}.jpg">${esc(t('result.share.saveImage', '画像を保存'))}</a>
             <button type="button" class="btn" data-act="copy-link">${esc(t('result.share.copyLink', 'リンクをコピー'))}</button>
             <button type="button" class="btn ghost" data-act="copy">${esc(t('result.share.copyText', '文章をコピー'))}</button>
           </div>
           <img class="share-preview" id="share-preview" src="${shareImageSrc(c.id, '')}" alt="${esc(t('result.share.preview.alt', '共有用の画像'))}" loading="lazy">
-          <p class="note">${t('result.share.note', 'リンクを貼ると、X・Discord・LINE などではシンプル版の画像つきカードが表示されます。詳細版は「画像を共有」か「画像を保存」で投稿に添えてください。')}${isQuickShare() ? t('result.share.noteQuick', 'ドパガキモードの結果なので、リンクのカードも共有・保存する画像も「ドパガキモード判定」のスタンプ入りになります。') : ''}</p>
+          <p class="note">${t('result.share.note', 'リンクを貼ると、X・Discord・LINE などではシンプル版の画像つきカードが表示されます。詳細版は「画像を共有」か「画像を保存」で投稿に添えてください。')}${t('result.share.noteInsta', '「Instagramに投稿」は画像を Instagram に渡して、投稿文(キャッチ・ハッシュタグ・URL)をコピーします。Instagram 側で貼り付けてください。')}${LANG === 'ja' ? t('result.share.noteStory', '縦長版はストーリーズ向けです。') : ''}${isQuickShare() ? t('result.share.noteQuick', 'ドパガキモードの結果なので、リンクのカードも共有・保存する画像も「ドパガキモード判定」のスタンプ入りになります。') : ''}</p>
         </div>
       </div>`;
   }
@@ -383,13 +385,13 @@ ${text.detail}`)}`;
     : LANG === 'zh-Hans' ? '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif'
     : LANG === 'zh-Hant' ? '"PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif'
     : '"Zen Maru Gothic", "Yu Gothic UI", "Meiryo", sans-serif';
-  function drawStamp(ctx, W) {
-    // 右カラムの下の空き(タグの下、URL の上)に、右端を軸に少し傾けて置く
+  function drawStamp(ctx, W, kind) {
+    // 右カラムの下の空き(タグの下、URL の上)に、右端を軸に少し傾けて置く。縦長版は見出しの右の空き
     const lines = [[t('stamp.title', 'ドパガキモード判定'), 30], [t('stamp.sub', '{quickCount}問で無理やり決めた。絶対間違ってるぞ！！', { quickCount: L.QUICK_COUNT }), 17]];
     const pad = 14, gap = 6;
     const boxW = 420, boxH = pad * 2 + lines[0][1] + gap + lines[1][1];
     ctx.save();
-    ctx.translate(W - 56, 476);
+    if (kind === '-story') ctx.translate(W - 80, 268); else ctx.translate(W - 56, 476);
     ctx.rotate(-4 * Math.PI / 180);
     ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
     ctx.fillStyle = '#c1121f';
@@ -417,7 +419,7 @@ ${text.detail}`)}`;
     canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
     const ctx = canvas.getContext('2d');
     ctx.drawImage(img, 0, 0);
-    drawStamp(ctx, canvas.width);
+    drawStamp(ctx, canvas.width, kind);
     const blob = await new Promise((ok, ng) => canvas.toBlob(b => (b ? ok(b) : ng(new Error('toBlob'))), 'image/jpeg', 0.9));
     const entry = { blob, url: URL.createObjectURL(blob) };
     stampCache.set(key, entry);
@@ -437,7 +439,7 @@ ${text.detail}`)}`;
     const kind = shareKind();
     const img = document.getElementById('share-preview');
     const dl = document.getElementById('share-dl');
-    if (img) img.src = shareImageSrc(id, kind);
+    if (img) { img.src = shareImageSrc(id, kind); img.classList.toggle('story', kind === '-story'); }
     if (dl) { dl.href = shareImageSrc(id, kind); dl.download = shareFileName(id, kind); }
     if (!isQuickShare()) return;
     try {
@@ -470,17 +472,57 @@ ${text.detail}`)}`;
       toast(t('toast.shareFailed', 'この環境では共有できないので、画像を保存してください'));
     }
   }
+  // Instagram は投稿画面に文章を渡せない(Web からの投稿用 URL がない)ので、
+  // 画像を共有シートで渡し、投稿文はクリップボードに入れておく。共有シートがない PC では画像を保存して案内する
+  async function shareInstagram() {
+    const id = app.dataset.shareId;
+    const kind = shareKind();
+    const text = JSON.parse(app.dataset.copy || '{"head":"","detail":""}');
+    // クリック直後(ユーザー操作の有効なうち)にコピーを始める
+    const copied = copyText(postText(text, id));
+    try {
+      const { blob, url } = await shareBlobAndUrl(id, kind);
+      const file = new File([blob], shareFileName(id, kind), { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text: shareSheetText(text) });
+        toast((await copied) ? t('toast.instaCopied', '投稿文をコピーしました。Instagram で貼り付けてください') : t('toast.copyFailed', 'コピーできませんでした'));
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = url; a.download = shareFileName(id, kind);
+      document.body.appendChild(a); a.click(); a.remove();
+      toast((await copied) ? t('toast.instaSaved', '画像を保存しました。Instagram アプリから投稿して、コピーした文章を貼り付けてください') : t('toast.instaSavedOnly', '画像を保存しました。Instagram アプリから投稿してください'));
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      toast(t('toast.shareFailed', 'この環境では共有できないので、画像を保存してください'));
+    }
+  }
+  // クリップボードへ入れる(成否を返す)。Clipboard API が使えない・拒否される環境では、見えないテキスト欄を選択してコピーする
+  function copyText(text) {
+    const legacy = () => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy'); ta.remove();
+        return ok;
+      } catch (e) { return false; }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true, () => legacy());
+    return Promise.resolve(legacy());
+  }
   function copy(text, okMsg) {
-    const ok = () => toast(okMsg);
-    const ng = () => toast(t('toast.copyFailed', 'コピーできませんでした'));
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, ng);
-    else ng();
+    copyText(text).then(ok => toast(ok ? okMsg : t('toast.copyFailed', 'コピーできませんでした')));
   }
 
   // ---------- 更新履歴 ----------
   // トップに出す最新のお知らせと、押すと開く更新履歴(新しい順)。版を上げたらここに足す
-  const UPDATE_NOTE = '11/29 更新(v1.3.1): 英語・韓国語・簡体字・繁体字版を公開しました(ページ右上で切り替え)。各言語版の「解説を読む」は Touhou Wiki・나무위키・THBWiki に、「主な登場原作」のリンク先もその言語で手に入るものにしています。';
+  const UPDATE_NOTE = '11/29 更新(v1.3.2): 結果のシェアに「Instagramに投稿」と、ストーリーズ向けの縦長画像(説明文つき)を追加しました。';
   const UPDATES = [
+    { date: '11/29', ver: 'v1.3.2', items: [
+      '結果のシェアに「Instagramに投稿」を追加しました。画像を Instagram に渡して、投稿文をコピーします(Instagram 側で貼り付けてください)。PC では画像を保存します。',
+      '共有画像に、ストーリーズ向けの縦長版(説明文つき・1080×1920)を追加しました。',
+    ] },
     { date: '11/29', ver: 'v1.3.1', items: [
       '各言語版の「解説を読む」を Touhou Wiki(英語)・나무위키(韓国語)・THBWiki(中国語)にしました。',
       '各言語版の「主な登場原作」のリンク先を、その言語で手に入るものにしました(海外発送のあるアキバホビー公式通販、各国の正規版の書籍。ないものは各言語の Wiki の作品ページ)。',
@@ -862,6 +904,7 @@ ${text.detail}`)}`;
       case 'copy': copy(postText(JSON.parse(app.dataset.copy || '{"head":"","detail":""}'), app.dataset.shareId), t('toast.copied', '文章をコピーしました')); break;
       case 'copy-link': track('share/link', 'リンクをコピー', true); copy(shareUrl(app.dataset.shareId), t('toast.copiedLink', 'リンクをコピーしました')); break;
       case 'share-image': track('share/image', '画像を共有', true); shareImage(); break;
+      case 'share-instagram': track('share/instagram', 'Instagramに投稿', true); shareInstagram(); break;
     }
   });
 

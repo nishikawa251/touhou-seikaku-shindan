@@ -4,6 +4,7 @@
   "dir": "zh-hant/",
   "font": "Microsoft JhengHei",
   "full": false,
+  "story": false,
   "labels": {
     "title": "東方角色性格測驗",
     "pre": "和你最相似的是",

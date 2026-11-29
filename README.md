@@ -50,11 +50,11 @@ node tools/serve.mjs 4173
 
 ## 共有(SNS・OGP)
 
-結果ページの「結果をシェア」から、X への投稿・画像の共有/保存・リンクのコピーができます。
+結果ページの「結果をシェア」から、X・Bluesky・LINE・Instagram への投稿・画像の共有/保存・リンクのコピーができます。Instagram は Web から投稿画面に文章を渡せないので、「Instagramに投稿」は画像を共有シートで Instagram に渡し、投稿文をクリップボードにコピーします(共有シートのない PC では画像を保存して案内)。
 
 - `s/<id>.html`: キャラごとの共有ページ。OGP タグ(`og:image` など)を持ち、開くと `#/c/<id>` に移動します。
-- `img/og/<id>.jpg`: 共有用の 1200×630 の画像(シンプル版。OGP にも使う)。`img/og/<id>-full.jpg` は紹介文入りの 1200×900 の詳細版、`img/og/site.jpg` はトップページ用です。
-- 作り直すときは `node tools/build-share.mjs` のあと `powershell -ExecutionPolicy Bypass -File tools/og.ps1` を実行します(フォントは Zen Maru Gothic、なければ Yu Gothic UI)。
+- `img/og/<id>.jpg`: 共有用の 1200×630 の画像(シンプル版。OGP にも使う)。`img/og/<id>-full.jpg` は紹介文入りの 1200×900 の詳細版、`img/og/<id>-story.jpg` は Instagram ストーリーズ向けの 1080×1920 の縦長版(紹介文入り。上下 250px は Instagram の UI が重なるので空けてある)、`img/og/site.jpg` はトップページ用です。
+- 作り直すときは `node tools/build-share.mjs` のあと `powershell -ExecutionPolicy Bypass -File tools/og.ps1` を実行します(フォントは Zen Maru Gothic、なければ Yu Gothic UI)。縦長版だけ描き直すなら `-StoryOnly` を付けます。
 
 結果ページには「あなたと相性のいいキャラ」も出します。直観/感覚だけが同じで、ほかの7軸が反対のキャラほど上に来ます(`logic.js` の `compat`)。
 
@@ -74,7 +74,7 @@ node tools/serve.mjs 4173
 
 - 日本語が `docs/` 直下、各言語は `docs/en/`・`docs/ko/`・`docs/zh-hans/`・`docs/zh-hant/`。中身は同じ app.js で、各言語の index.html が `i18n/<lang>.js`(翻訳の束)を先に読み込む。
 - 翻訳の元は `tools/i18n/`: `source.ja.json`(日本語の元データ)、`<lang>.part1.json`・`part2.json`(質問・タイプ・キャラ)、`ui.<lang>.json`(画面の文言)、`names.json`(キャラ名と作品名の各言語表記。Touhou Wiki・THBWiki・나무위키で照合)。
-- 直したら `node tools/build-i18n.mjs`(束と index.html) → `node tools/build-share.mjs`(共有ページ) → `powershell -File tools/og.ps1 -Lang en` など(画像)。各言語の共有画像はシンプル版とドパガキ版だけで、詳細版(説明文つき)は日本語のみ。
+- 直したら `node tools/build-i18n.mjs`(束と index.html) → `node tools/build-share.mjs`(共有ページ) → `powershell -File tools/og.ps1 -Lang en` など(画像)。各言語の共有画像はシンプル版とドパガキ版だけで、詳細版(説明文つき)と縦長版(ストーリーズ用)は日本語のみ。
 - ふりがなは日本語だけ。言語の切り替えはヘッダー右上のセレクト(ハッシュを引き継ぐ)。
 
 ## 解析(GoatCounter)

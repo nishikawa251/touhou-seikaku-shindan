@@ -4,6 +4,7 @@
   "dir": "en/",
   "font": "Zen Maru Gothic",
   "full": false,
+  "story": false,
   "labels": {
     "title": "Touhou Personality Quiz",
     "pre": "Your closest match is",

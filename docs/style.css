@@ -329,9 +329,9 @@ main { flex: 1; width: 100%; max-width: 880px; margin: 0 auto; padding: 8px 16px
 .collapse.open { grid-template-rows: 1fr; }
 .collapse > .collapse-inner { min-height: 0; overflow: hidden; opacity: 0; transition: opacity .25s ease; }
 .collapse.open > .collapse-inner { opacity: 1; }
-.share-kind { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); align-self: flex-start; }
+.share-kind { display: inline-flex; flex-wrap: wrap; padding: 3px; border-radius: 24px; background: var(--surface-2); border: 1px solid var(--line); align-self: flex-start; }
 .share-kind .kind {
-  border: 0; background: transparent; color: var(--ink-2); font-family: var(--font-display); font-weight: 700; font-size: 13px;
+  border: 0; background: transparent; color: var(--ink-2); font-family: var(--font-display); font-weight: 700; font-size: 13px; white-space: nowrap;
   padding: 7px 14px; border-radius: 999px; cursor: pointer;
 }
 .share-kind .kind.selected { background: var(--g); color: var(--surface); }
@@ -542,10 +542,14 @@ body.no-scroll { overflow: hidden; }
 .spell-card .btn.garakuta:hover { background: var(--g-soft); }
 .foot .tech { font-size: 11px; opacity: .85; }
 
-/* SNS ごとの色(Bluesky・LINE) */
+/* SNS ごとの色(Bluesky・LINE・Instagram) */
 .btn.bsky { background: #1185fe; border-color: #1185fe; color: #fff; }
 .btn.line { background: #06c755; border-color: #06c755; color: #fff; }
-.btn.bsky:hover, .btn.line:hover { filter: brightness(1.06); }
+.btn.insta { background: linear-gradient(45deg, #f9ce34 0%, #ee2a7b 55%, #6228d7 100%); border-color: transparent; color: #fff; }
+.btn.insta svg { width: 18px; height: 18px; }
+.btn.bsky:hover, .btn.line:hover, .btn.insta:hover { filter: brightness(1.06); }
+/* 縦長(ストーリーズ)の共有画像は細く出す */
+.share-preview.story { max-width: 240px; }
 
 /* 図鑑: 診断結果に出た割合 */
 .tile-pct { font-size: 11px; font-weight: 700; color: var(--g, var(--accent)); font-variant-numeric: tabular-nums; }

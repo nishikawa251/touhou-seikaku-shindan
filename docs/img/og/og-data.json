@@ -4,6 +4,7 @@
   "dir": "",
   "font": "Zen Maru Gothic",
   "full": true,
+  "story": true,
   "labels": {
     "title": "東方キャラ性格診断",
     "pre": "あなたにいちばん近いのは",

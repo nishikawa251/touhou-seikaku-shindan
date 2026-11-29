@@ -1,11 +1,13 @@
 # Renders the share images for every character:
 #   img/og/<id>.jpg       1200x630  simple card (used for OGP)
 #   img/og/<id>-full.jpg  1200x900  detailed card with the description text
+#   img/og/<id>-story.jpg 1080x1920 portrait card for Instagram Stories (description included)
 #   img/og/site.jpg       1200x630  top page card
 # Run after: node tools/build-share.mjs
 # Keep this file ASCII-only (PowerShell 5.1 misreads BOM-less UTF-8). Japanese text comes from og-data.json.
-param([string]$Root = (Split-Path -Parent $PSScriptRoot), [string]$Lang = '')
+param([string]$Root = (Split-Path -Parent $PSScriptRoot), [string]$Lang = '', [switch]$StoryOnly)
 # -Lang '' = Japanese (docs/img/og). -Lang en|ko|zh-hans|zh-hant reads docs/img/og/<lang>/og-data.json and writes there.
+# -StoryOnly renders just the <id>-story.jpg files (quick re-run after changing DrawStory).
 
 Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = 'Stop'
@@ -15,6 +17,7 @@ $dataPath = Join-Path $Root "$ogDir/og-data.json"
 $json = Get-Content -LiteralPath $dataPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $outDir = Join-Path $Root $ogDir
 $drawFull = -not ($json.PSObject.Properties.Name -contains 'full') -or [bool]$json.full
+$drawStory = ($json.PSObject.Properties.Name -contains 'story') -and [bool]$json.story
 
 $W = 1200
 $fontName = if ($json.PSObject.Properties.Name -contains 'font' -and $json.font) { [string]$json.font } else { 'Zen Maru Gothic' }
@@ -73,6 +76,8 @@ $fmtLeft = New-Object System.Drawing.StringFormat
 $fmtLeft.LineAlignment = [System.Drawing.StringAlignment]::Center
 $fmtWrap = New-Object System.Drawing.StringFormat
 $fmtWrap.Trimming = [System.Drawing.StringTrimming]::Word
+$fmtRight = New-Object System.Drawing.StringFormat
+$fmtRight.Alignment = [System.Drawing.StringAlignment]::Far
 
 # Draws the character card. $H = 630 (simple) or 900 (with description).
 function DrawCard([System.Drawing.Graphics]$g, $c, [int]$H, [bool]$withDesc) {
@@ -137,10 +142,88 @@ function DrawCard([System.Drawing.Graphics]$g, $c, [int]$H, [bool]$withDesc) {
   $g.DrawString($json.labels.credit, $f, (New-Object System.Drawing.SolidBrush($ink2)), 56, ($H - 38)); $f.Dispose()
 }
 
+# Draws the portrait (1080x1920) card for Instagram Stories: the same parts as the detailed card, stacked.
+# The top and bottom 250px are left empty because Instagram's own UI covers them.
+function DrawStory([System.Drawing.Graphics]$g, $c) {
+  $SW = 1080
+  $main = Hex $c.color; $soft = Hex $c.soft
+  $g.Clear($soft)
+  $g.FillRectangle((New-Object System.Drawing.SolidBrush($main)), 0, 0, $SW, 22)
+  $x = 80; $right = $SW - 80; $maxW = $right - $x
+
+  $f = NewFont 40 $true
+  $g.DrawString($json.labels.title, $f, (New-Object System.Drawing.SolidBrush($main)), $x, 262); $f.Dispose()
+  $f = NewFont 40 $false
+  $g.DrawString($json.labels.pre, $f, (New-Object System.Drawing.SolidBrush($ink2)), $x, 318); $f.Dispose()
+
+  # portrait panel, full width, portrait centered
+  $panel = RoundRect $x 390 $maxW 500 48
+  $g.FillPath((New-Object System.Drawing.SolidBrush($white)), $panel)
+  $g.DrawPath((New-Object System.Drawing.Pen($main, 6)), $panel)
+  $img = [System.Drawing.Image]::FromFile((Join-Path $Root ("tools/art-src/" + $c.id + ".png")))
+  $g.DrawImage($img, ($SW / 2 - 192), 400, 384, 480)
+  $img.Dispose()
+
+  # name (GDI+ measures tall line boxes, so the next row is placed a fixed distance below)
+  $f = FitFont $g $c.name 112 $maxW 56 $true
+  $g.DrawString($c.name, $f, (New-Object System.Drawing.SolidBrush($ink)), $x - 8, 892); $f.Dispose()
+  $y = 1058
+  $f = NewFont 44 $true
+  $codeW = $g.MeasureString($c.mbti, $f).Width + 56
+  $pill = RoundRect $x $y $codeW 68 34
+  $g.FillPath((New-Object System.Drawing.SolidBrush($main)), $pill)
+  $g.DrawString($c.mbti, $f, (New-Object System.Drawing.SolidBrush($white)), (New-Object System.Drawing.RectangleF($x, $y, $codeW, 68)), $fmtCenter)
+  $g.DrawString($c.typeName, $f, (New-Object System.Drawing.SolidBrush($main)), (New-Object System.Drawing.RectangleF(($x + $codeW + 20), $y, ($maxW - $codeW - 20), 68)), $fmtLeft)
+  $f.Dispose()
+  $y = 1140
+  $f = FitFont $g $c.catch 54 $maxW 34 $true
+  $g.DrawString($c.catch, $f, (New-Object System.Drawing.SolidBrush($main)), $x - 4, $y); $f.Dispose()
+  $y = 1228
+  # trait tags: at most 4 tags of 20 characters in all, so they always fit on one row
+  $f = NewFont 30 $true
+  $tx = $x; $ty = $y
+  foreach ($t in $c.traits) {
+    $tw = $g.MeasureString($t, $f).Width + 40
+    if (($tx + $tw) -gt $right) { $tx = $x; $ty += 68 }
+    $tag = RoundRect $tx $ty $tw 56 28
+    $g.FillPath((New-Object System.Drawing.SolidBrush($white)), $tag)
+    $g.DrawPath((New-Object System.Drawing.Pen($main, 3)), $tag)
+    $g.DrawString($t, $f, (New-Object System.Drawing.SolidBrush($main)), (New-Object System.Drawing.RectangleF($tx, $ty, $tw, 56)), $fmtCenter)
+    $tx += $tw + 14
+  }
+  $f.Dispose()
+  $y = $ty + 56 + 24
+
+  # description box: from under the tags down to the footer. The text shrinks until it fits.
+  $boxH = 1610 - $y
+  $box = RoundRect $x $y $maxW $boxH 28
+  $g.FillPath((New-Object System.Drawing.SolidBrush($white)), $box)
+  $g.DrawPath((New-Object System.Drawing.Pen($main, 3)), $box)
+  $tw = $maxW - 52; $th = $boxH - 104
+  $size = 27
+  while ($size -gt 18) {
+    $f = NewFont $size $false
+    if ($g.MeasureString($c.desc, $f, [int]$tw, $fmtWrap).Height -le $th) { break }
+    $f.Dispose(); $size -= 1
+  }
+  $g.DrawString($c.desc, $f, (New-Object System.Drawing.SolidBrush($ink)), (New-Object System.Drawing.RectangleF(($x + 26), ($y + 18), $tw, $th)), $fmtWrap); $f.Dispose()
+  $f = NewFont 22 $false
+  $blurb = $c.mbti + ' ' + $c.typeName + ': ' + $c.typeBlurb
+  $g.DrawString($blurb, $f, (New-Object System.Drawing.SolidBrush($ink2)), (New-Object System.Drawing.RectangleF(($x + 26), ($y + $boxH - 80), $tw, 66)), $fmtWrap); $f.Dispose()
+
+  $f = NewFont 30 $false
+  $g.DrawString($siteLabel, $f, (New-Object System.Drawing.SolidBrush($ink2)), (New-Object System.Drawing.RectangleF(0, 1624, $SW, 36)), $fmtCenter); $f.Dispose()
+  $f = NewFont 26 $false
+  $g.DrawString($json.labels.credit, $f, (New-Object System.Drawing.SolidBrush($ink2)), (New-Object System.Drawing.RectangleF($x, 1662, 500, 32)), $fmtLeft)
+  $g.DrawString($json.labels.credit2, $f, (New-Object System.Drawing.SolidBrush($ink2)), (New-Object System.Drawing.RectangleF(($right - 500), 1662, 500, 32)), $fmtRight); $f.Dispose()
+}
+
 # "Dopagaki mode" stamp, same look as drawStamp() in app.js (red box, dashed gold inner line, tilted -4 deg)
-function DrawStamp([System.Drawing.Graphics]$g) {
+# $sx/$sy = the stamp's right-top corner (defaults suit the 1200x630 card; the story card passes its own)
+function DrawStamp([System.Drawing.Graphics]$g, [single]$sx = -1, [single]$sy = 476) {
   $boxW = 420; $boxH = 81
-  $g.TranslateTransform($W - 56, 476)
+  if ($sx -lt 0) { $sx = $W - 56 }
+  $g.TranslateTransform($sx, $sy)
   $g.RotateTransform(-4)
   $g.FillPath((New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(60, 0, 0, 0))), (RoundRect (-$boxW) 3 $boxW $boxH 14))
   $g.FillPath((New-Object System.Drawing.SolidBrush((Hex '#c1121f'))), (RoundRect (-$boxW) 0 $boxW $boxH 14))
@@ -156,6 +239,7 @@ function DrawStamp([System.Drawing.Graphics]$g) {
 
 $n = 0
 foreach ($c in $json.chars) {
+  if (-not $StoryOnly) {
   $pair = NewCanvas $W 630; $bmp = $pair[0]; $g = $pair[1]
   DrawCard $g $c 630 $false
   SaveJpeg $bmp (Join-Path $outDir ($c.id + '.jpg'))
@@ -167,15 +251,24 @@ foreach ($c in $json.chars) {
   DrawStamp $g
   SaveJpeg $bmp (Join-Path $outDir ($c.id + '-q.jpg'))
   $g.Dispose(); $bmp.Dispose()
+  }
 
-  if ($drawFull) {
+  if ($drawFull -and -not $StoryOnly) {
     $pair = NewCanvas $W 900; $bmp = $pair[0]; $g = $pair[1]
     DrawCard $g $c 900 $true
     SaveJpeg $bmp (Join-Path $outDir ($c.id + '-full.jpg'))
     $g.Dispose(); $bmp.Dispose()
   }
+  if ($drawStory) {
+    # portrait card for Instagram Stories (the dopagaki stamp is drawn in the browser, see drawStamp() in app.js)
+    $pair = NewCanvas 1080 1920; $bmp = $pair[0]; $g = $pair[1]
+    DrawStory $g $c
+    SaveJpeg $bmp (Join-Path $outDir ($c.id + '-story.jpg'))
+    $g.Dispose(); $bmp.Dispose()
+  }
   $n++
 }
+if ($StoryOnly) { Write-Output ("rendered " + $n + " story cards into " + $outDir); exit 0 }
 
 # site image: spell-card style frame, big title, tilted portrait row
 $pair = NewCanvas $W 630; $bmp = $pair[0]; $g = $pair[1]
@@ -232,8 +325,6 @@ for ($i = 0; $i -lt $ids.Count; $i++) {
 # footer: url left, credits right
 $f = NewFont 22 $false
 $g.DrawString($siteLabel, $f, (New-Object System.Drawing.SolidBrush($ink2)), (New-Object System.Drawing.RectangleF(92, 534, 700, 30)), $fmtLeft); $f.Dispose()
-$fmtRight = New-Object System.Drawing.StringFormat
-$fmtRight.Alignment = [System.Drawing.StringAlignment]::Far
 $f = NewFont 20 $false
 $g.DrawString($json.labels.credit, $f, (New-Object System.Drawing.SolidBrush($ink2)), (New-Object System.Drawing.RectangleF(600, 520, 508, 28)), $fmtRight)
 $g.DrawString($json.labels.credit2, $f, (New-Object System.Drawing.SolidBrush($ink2)), (New-Object System.Drawing.RectangleF(600, 548, 508, 28)), $fmtRight); $f.Dispose()
