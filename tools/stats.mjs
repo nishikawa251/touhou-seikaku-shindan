@@ -15,17 +15,24 @@ if (!token) { console.error('GoatCounter の API トークンがありません(
 const today = new Date().toISOString().slice(0, 10);
 // end は「その時刻まで」なので翌日の 0 時を渡す(当日分を含める)
 const endDay = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 const api = async (params) => {
   const url = `https://${SITE}.goatcounter.com/api/v0/stats/hits?${params}`;
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}: ${await res.text()}`);
-  return res.json();
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+    if (res.ok) return res.json();
+    // そのパスの記録がまだ無いときは 404 が返る(1 回も結果に出ていないキャラ)。0 件として扱う
+    if (res.status === 404) return { hits: [] };
+    const body = await res.text();
+    // 一時的なエラー(レート制限・サーバー側)は少し待って 3 回まで試す
+    if (attempt < 3 && (res.status === 429 || res.status >= 500)) { await sleep(2000 * attempt); continue; }
+    throw new Error(`${res.status} ${res.statusText}: ${body}`);
+  }
 };
 
 // キャラごとに 1 リクエスト(include_paths は名前指定で 1 件ずつしか効かない)。レート制限 4 req/s を守る
 const ids = JSON.parse(fs.readFileSync(path.join(root, 'tools/characters.json'), 'utf8')).map(c => c.id);
 const counts = new Map();
-const sleep = ms => new Promise(r => setTimeout(r, ms));
 for (const id of ids) {
   const p = new URLSearchParams({ start: SINCE, end: endDay, limit: '5', path_by_name: 'true', include_paths: `result-char/${id}` });
   const data = await api(p);
