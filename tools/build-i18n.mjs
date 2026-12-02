@@ -36,7 +36,7 @@ function workUrlsFor(lang) {
     return lang === 'en' ? `https://en.touhouwiki.net/wiki/${t.en}` : lang === 'ko' ? `https://namu.wiki/w/${encodeURIComponent(t.ko)}` : `https://thwiki.cc/${encodeURIComponent(t.zh)}`;
   };
   for (const [w, ja] of Object.entries(worksJa)) {
-    if (/steampowered/.test(ja)) { out[w] = ja; continue; }
+    if (/steampowered|open\.spotify\.com/.test(ja)) { out[w] = ja; continue; } // Steam と Spotify は全言語共通
     if (/hakurei-sukeikai/.test(ja)) {
       const h = overseas && overseas.akiba[w];
       out[w] = h ? `https://shop.akbh.jp/${overseas.akibaLocale[lang]}/products/${h}` : (wikiUrl(w) || ja);
