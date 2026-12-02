@@ -1,5 +1,5 @@
 {
-  "_comment": "主な登場原作のリンク先。ゲームは Steam にあれば Steam、Steam にないもの(妖々夢・永夜抄・格闘作品)は東方やおよろず商店。音楽CD(秘封倶楽部のシリーズ・幺樂団の歴史)は Spotify のアルバムページ(上海アリス幻樂団の公式配信。全言語共通)。書籍・漫画は単行本1巻(シリーズ最初の巻)の紹介ページで、KADOKAWA か BOOK☆WALKER、どちらにもない一迅社の本は一迅社の書誌ページ(data.ichijinsha.co.jp/detail/ + ISBN の 7580 から検査数字の前まで)。ここにない作品はリンクなし",
+  "_comment": "主な登場原作のリンク先。ゲームは Steam にあれば Steam、Steam にないもの(妖々夢・永夜抄・格闘作品)は東方やおよろず商店。音楽CD(秘封倶楽部のシリーズ・幺樂団の歴史)は Spotify のアルバムページ(上海アリス幻樂団の公式配信。全言語共通)まだ配信されていない霊長新益京はアキバホビー公式通販(やおよろず商店には無い)。書籍・漫画は単行本1巻(シリーズ最初の巻)の紹介ページで、KADOKAWA か BOOK☆WALKER、どちらにもない一迅社の本は一迅社の書誌ページ(data.ichijinsha.co.jp/detail/ + ISBN の 7580 から検査数字の前まで)。ここにない作品はリンクなし",
   "東方紅魔郷": "https://store.steampowered.com/app/4659620/",
   "東方妖々夢": "https://shop.hakurei-sukeikai.com/detail/id/00000119995",
   "東方永夜抄": "https://shop.hakurei-sukeikai.com/detail/id/00000120016",
@@ -44,6 +44,8 @@
   "燕石博物誌": "https://open.spotify.com/album/2Lpsqout1B9xFdJi4XOq4v",
   "旧約酒場": "https://open.spotify.com/album/45OXxvIoBt1tsai2henBft",
   "虹色のセプテントリオン": "https://open.spotify.com/album/0KRh1MGXNXVFrBXivUH5qF",
+  "七夕坂夢幻能": "https://open.spotify.com/album/0iYjQOO407PD6phxjx57Uf",
+  "霊長新益京": "https://shop.akbh.jp/products/2100000179787",
   "幺樂団の歴史1": "https://open.spotify.com/album/0HtsnxekAYIQ3UYPPsg3WC",
   "幺樂団の歴史2": "https://open.spotify.com/album/2S9mFWXdvhNhGsvfhozU3g",
   "幺樂団の歴史3": "https://open.spotify.com/album/6BWNKkDAIE1CiNBCTWDUqw",

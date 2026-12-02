@@ -37,7 +37,7 @@ function workUrlsFor(lang) {
   };
   for (const [w, ja] of Object.entries(worksJa)) {
     if (/steampowered|open\.spotify\.com/.test(ja)) { out[w] = ja; continue; } // Steam と Spotify は全言語共通
-    if (/hakurei-sukeikai/.test(ja)) {
+    if (/hakurei-sukeikai|shop\.akbh\.jp/.test(ja)) { // やおよろず商店(とアキバホビー)の品はアキバホビーのその言語のページへ
       const h = overseas && overseas.akiba[w];
       out[w] = h ? `https://shop.akbh.jp/${overseas.akibaLocale[lang]}/products/${h}` : (wikiUrl(w) || ja);
       continue;
